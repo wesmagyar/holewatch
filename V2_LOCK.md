@@ -412,3 +412,30 @@ If you're future-Hermes being asked to work on this:
 - "the second instance" (it's not a second instance; it's a rewrite)
 - "Docker holewatch"
 - "Windows installer"
+
+---
+
+## Session handoff (2026-07-11 ~03:30)
+
+User went to sleep. They'll come back later. When they return:
+
+**State at handoff:**
+- `holewatch` repo is live at https://github.com/wesmagyar/holewatch
+- 37 files committed, 0 stars, 0 forks
+- License: GPLv3-or-later
+- v1 still serving 200 OK at `http://192.168.2.168:8765/dashboard/index.html`
+- IP monitor still unloaded
+- Ollama pause window: 2 hours from 2026-07-11 — may or may not still be in effect when user returns
+
+**Likely first asks on return:**
+- Tag v2.0.0 to trigger CI (Windows installer + AppImage builds)
+- Test the init wizard with a real EVE SSO client_id
+- Continue iterating on the project
+
+**What NOT to do without being asked:**
+- Do NOT start a long task. The user is waking up. Say hi, recap where
+  we are, and ask what they want to work on next.
+- Do NOT push more code unless they ask.
+- Do NOT add new features that weren't discussed.
+- DO verify v1 is still serving (a one-liner `curl` is fine).
+

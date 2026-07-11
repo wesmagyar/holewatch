@@ -36,6 +36,28 @@ Built for one character. Multiple characters per user is on the roadmap but not 
 - A web installer (you need Python)
 - Notifications (no Telegram/Slack/Discord integration in v2)
 
+## Current status
+
+- **Package version:** 2.0.0-dev (alpha)
+- **License:** GPLv3-or-later
+- **First tagged release:** not yet cut
+- **Real-world test:** the v1 EVE Tracker (`/Volumes/Mac/Eve Files/EVE Tracker/`) has been running since 2026-07-10 with daily ESI pulls and every-10-minute WH intel pulls on Wes Magyar's main character in J132737 (a C3 wormhole). That data and schema are what this v2 was ported from.
+
+**What works (verified):**
+- `holewatch status` (CLI + Docker)
+- `holewatch dashboard` (renders HTML)
+- `holewatch collect` (with a real refresh token; fake token returns 401 as expected)
+- `holewatch watch` (zKill pulls)
+- `holewatch serve` (HTTP server)
+- `holewatch init` (wizard code written, not yet E2E tested with a real EVE SSO client_id)
+- Docker build + run (the `holewatch:dev` image)
+- The Unraid Community Applications template (XML written, not yet tested in a real Unraid server)
+
+**What hasn't been built yet:**
+- A real Windows .exe (the Inno Setup script is hand-verified; no Windows machine to compile on)
+- A real AppImage (the build recipe is in place; blocked on arm64 Mac QEMU)
+- A real GitHub Container Registry image (the docker-compose.yml references it; no image pushed)
+
 ## Install
 
 Two install paths. Pick whichever fits your situation.
