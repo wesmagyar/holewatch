@@ -53,3 +53,7 @@ installer/windows/output/
 # Local env / override files
 .env
 .env.local
+
+# Auto-generated at install time
+holewatch/_build.py
+holewatch/_build.py.tmp

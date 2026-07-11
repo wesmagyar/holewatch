@@ -31,7 +31,7 @@ from pathlib import Path
 from . import db
 from .config import load as load_config
 from . import paths as paths_mod
-from . import __version__
+from . import __version__, build_info
 
 
 # ---------------------------------------------------------------------------
@@ -82,6 +82,7 @@ def cmd_status(args: argparse.Namespace) -> int:
     print("holewatch status")
     print("=" * 40)
     print(f"  Version:        {__version__}")
+    print(f"  Build:          {build_info()}")
     print(f"  Config file:    {p.config_file}")
     print(f"  Data dir:       {p.data_dir}")
     print(f"  Database:       {p.db_path}")
@@ -166,7 +167,11 @@ def main(argv: list[str] | None = None) -> int:
         prog="holewatch",
         description="EVE wormhole intel + personal dashboard",
     )
-    parser.add_argument("--version", action="version", version=__version__)
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"{__version__} ({build_info()})",
+    )
     parser.add_argument("--config", type=str, default=None,
                         help="Path to config.toml (overrides default location)")
     sub = parser.add_subparsers(dest="command", required=True)

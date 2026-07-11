@@ -57,8 +57,12 @@ holewatch = "holewatch.cli:main"
 # Tell setuptools what to package
 [tool.setuptools.packages.find]
 include = ["holewatch*"]
-exclude = ["tests*", "scripts*", "data*", "dashboard*", "venv*"]
+exclude = ["tests*", "scripts*", "data*", "dashboard*", "venv*", "tools*"]
 
 # Don't ship the venv or test files in the wheel
 [tool.setuptools.package-data]
 holewatch = ["py.typed"]
+
+# Run tools/write_build_info.py before building the package, so
+# holewatch/_build.py exists when setuptools collects the package.
+# We use a custom build_py subclass (see setup.py) for this.
