@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "holewatch"
+version = "2.0.0-dev"
+description = "EVE wormhole intel + personal dashboard. Pulls character data from ESI and killmails from zKill."
+readme = "README.md"
+license = {text = "GPL-3.0-or-later"}
+authors = [{name = "Wes Magyar", email = "wes@magyar.dev"}]
+requires-python = ">=3.10"
+keywords = ["eve-online", "eve", "esi", "zkillboard", "wormhole", "wh", "dashboard", "tracker"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Environment :: Web",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment",
+]
+
+# Runtime dependencies. We deliberately use stdlib-only for as much as
+# possible. tomllib is stdlib on 3.11+; on 3.10 we depend on tomli.
+dependencies = [
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+# For developers running tests
+dev = [
+    "pytest>=7.0",
+    "pytest-mock>=3.10",
+]
+
+# For users who want the static type-checker to be happy
+types = [
+    "mypy>=1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/wesmagyar/holewatch"
+Issues = "https://github.com/wesmagyar/holewatch/issues"
+
+# This is the magic line that makes `holewatch` appear in the user's PATH
+# after `pip install`.
+[project.scripts]
+holewatch = "holewatch.cli:main"
+
+# Tell setuptools what to package
+[tool.setuptools.packages.find]
+include = ["holewatch*"]
+exclude = ["tests*", "scripts*", "data*", "dashboard*", "venv*"]
+
+# Don't ship the venv or test files in the wheel
+[tool.setuptools.package-data]
+holewatch = ["py.typed"]

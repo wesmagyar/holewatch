@@ -1,0 +1,59 @@
+# Build the holewatch Windows installer on tagged releases
+#
+# This runs on windows-latest with Inno Setup and PyInstaller
+# installed. Produces an .exe that can be uploaded to GitHub
+# Releases.
+
+name: build-windows
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyInstaller
+        run: |
+          pip install pyinstaller pystray pillow requests
+
+      - name: Build the launcher .exe
+        shell: bash
+        run: |
+          pyinstaller --onefile --windowed \
+            --icon=installer/windows/holewatch.ico \
+            --name "holewatch" \
+            --distpath=installer/windows/dist \
+            --workpath=installer/windows/build_work \
+            --specpath=installer/windows/build_work \
+            installer/windows/holewatch-launcher.py
+
+      - name: Install Inno Setup
+        uses: Minionguyjpro/Inno-Setup-Action@v1.2
+        with:
+          path: 'installer/windows/holewatch.iss'
+
+      - name: Verify the installer was built
+        shell: bash
+        run: |
+          ls -lh installer/windows/output/
+          test -f installer/windows/output/holewatch-Setup-*.exe
+
+      - name: Upload as a release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            installer/windows/output/holewatch-Setup-*.exe
+          fail_on_unmatched_files: false

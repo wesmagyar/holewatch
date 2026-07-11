@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  holewatch - Unraid Community Applications template
+  ====================================================
+
+  Version 2.0.0
+
+  This template lets Unraid users install holewatch through the
+  Community Applications plugin. Users add the template URL to their
+  CA settings, then find holewatch in the Apps tab.
+
+  Template URL to add to CA:
+    https://raw.githubusercontent.com/wesmagyar/holewatch/main/unraid/holewatch.xml
+
+  After installing, the user runs:
+    docker exec -it holewatch holewatch init
+  to set up their EVE SSO credentials.
+
+  Project:   https://github.com/wesmagyar/holewatch
+  Support:   https://github.com/wesmagyar/holewatch/issues
+  Source:    https://github.com/wesmagyar/holewatch/tree/main/unraid
+-->
+<Container version="2">
+
+  <!-- ========================================================== -->
+  <!-- Static config — these rarely change                       -->
+  <!-- ========================================================== -->
+  <Name>holewatch</Name>
+  <Repository>ghcr.io/wesmagyar/holewatch:dev</Repository>
+  <Registry/>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+
+  <!-- Where to send the user for help and source code -->
+  <Support>https://github.com/wesmagyar/holewatch/issues</Support>
+  <Project>https://github.com/wesmagyar/holewatch</Project>
+  <Icon>https://raw.githubusercontent.com/wesmagyar/holewatch/main/unraid/holewatch.png</Icon>
+  <Banner>https://raw.githubusercontent.com/wesmagyar/holewatch/main/unraid/holewatch-banner.png</Banner>
+  <Category>Network:</Category>
+  <Category>Productivity:</Category>
+  <Description>Personal EVE Online dashboard. Pulls your character data (wallet, market, skills) from ESI and wormhole killmails from zKillboard, renders a single-page dashboard. Pure Python + SQLite, no AI, no cloud account needed.</Description>
+
+  <!-- WebUI button: opens the dashboard in the user's browser.
+       The host_ip is resolved by Unraid at install time. -->
+  <WebUI>http://[IP]:[PORT:8765]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/wesmagyar/holewatch/main/unraid/holewatch.xml</TemplateURL>
+
+  <!-- ========================================================== -->
+  <!-- Repository pinning: don't auto-update major versions      -->
+  <!-- ========================================================== -->
+  <Requires/>
+  <Changes>
+    <![CDATA[
+    v2.0.0 - 2026-07-11
+    - Initial Unraid release
+    - Built on python:3.12-slim
+    - Multi-platform image (works on amd64 and arm64)
+    - 512MB memory limit (configurable in advanced view)
+    ]]>
+  </Changes>
+
+  <!-- ========================================================== -->
+  <!-- Config — user-editable in the Unraid UI                    -->
+  <!-- ========================================================== -->
+
+  <!-- The host port to expose the dashboard on. 8765 is the default
+       and rarely needs to change unless you have a port conflict. -->
+  <Config Name="Dashboard Port" Target="8765" Default="8765" Mode="tcp" Description="Host port to expose the dashboard on. Pick any unused port; the default 8765 works for most installs." Type="Port" Required="true" ForceDisplayGroup="Dashboard">WEBUI_PORT</Config>
+
+  <!-- The timezone for scheduled runs. Defaults to UTC. -->
+  <Config Name="Timezone" Target="TZ" Default="UTC" Mode="" Description="Container timezone. Affects when the daily collector runs and how timestamps display in the dashboard." Type="Variable" Display="advanced" Required="false" ForceDisplayGroup="Scheduler">TZ</Config>
+
+  <!-- Comma-separated UTC hours when the collector runs.
+       Default: 04:00 UTC and 16:00 UTC (twice daily). -->
+  <Config Name="Collector Hours (UTC)" Target="HOLEWATCH_COLLECTOR_HOURS" Default="4,16" Mode="" Description="UTC hours when the collector pulls from ESI. Comma-separated. Default 4,16 = 04:00 and 16:00 UTC." Type="Variable" Display="advanced" Required="false" ForceDisplayGroup="Scheduler">HOLEWATCH_COLLECTOR_HOURS</Config>
+
+  <!-- How often the WH intel script runs (in minutes). -->
+  <Config Name="WH Refresh Interval (min)" Target="HOLEWATCH_WATCH_INTERVAL_MIN" Default="10" Mode="" Description="How often (in minutes) the wormhole intel script pulls from zKill. Default 10 minutes." Type="Variable" Display="advanced" Required="false" ForceDisplayGroup="Scheduler">HOLEWATCH_WATCH_INTERVAL_MIN</Config>
+
+  <!-- The skip guard so two cron ticks don't double-pull. -->
+  <Config Name="WH Min Interval (min)" Target="HOLEWATCH_WATCH_MIN_INTERVAL_MIN" Default="8" Mode="" Description="Skip guard. If the WH script ran less than this many minutes ago, do nothing. Default 8." Type="Variable" Display="advanced" Required="false" ForceDisplayGroup="Scheduler">HOLEWATCH_WATCH_MIN_INTERVAL_MIN</Config>
+
+  <!-- The data path on the Unraid host. Default is /mnt/user/appdata.
+       The data includes the SQLite DB, dashboard output, and logs. -->
+  <Config Name="Appdata Path" Target="/mnt/user/appdata/holewatch" Default="/mnt/user/appdata/holewatch" Mode="rw" Description="Where to store the SQLite database, dashboard output, and logs. Default /mnt/user/appdata/holewatch is the Unraid convention." Type="Path" Required="true" ForceDisplayGroup="Data">APPDATA_PATH</Config>
+
+  <!-- Memory limit. 512MB is plenty for SQLite + dashboards. -->
+  <Config Name="Memory Limit" Target="512" Default="512" Mode="" Description="Memory limit in MB. 512MB is plenty for SQLite + the dashboard. Increase if you have many watched systems." Type="Variable" Display="advanced" Required="false" Mask="" ForceDisplayGroup="Resources">MEMORY_LIMIT</Config>
+
+  <!-- ========================================================== -->
+  <!-- Volume + port mappings                                    -->
+  <!-- ========================================================== -->
+  <Data Name="Appdata Volume" Default=""/><Bind>/mnt/user/appdata/holewatch:/data</Bind><!-- keep on the host -->
+  <Port Default=""/>
+
+  <!-- ========================================================== -->
+  <!-- Environment variables (some are Config-managed above)     -->
+  <!-- ========================================================== -->
+  <Environment Name="HOLEWATCH_DATA_DIR" Default="/data" Mode=""/>
+  <Environment Name="HOLEWATCH_CONFIG" Default="/data/config.toml" Mode=""/>
+  <Environment Name="HOLEWATCH_LOG_DIR" Default="/data/logs" Mode=""/>
+  <Environment Name="HOLEWATCH_DASHBOARD_HOST" Default="0.0.0.0" Mode=""/>
+  <Environment Name="HOLEWATCH_DASHBOARD_PORT" Default="8765" Mode=""/>
+
+  <!-- ========================================================== -->
+  <!-- Container settings                                        -->
+  <!-- ========================================================== -->
+  <Config Name="Container Memory" Default="512" Mode="" Description="Memory limit in MB" Type="Variable" Display="advanced" Required="false" ForceDisplayGroup="Resources">MEMORY_LIMIT</Config>
+  <Config Name="Container CPU Shares" Default="1024" Mode="" Description="CPU shares" Type="Variable" Display="advanced" Required="false" ForceDisplayGroup="Resources">CPU_SHARES</Config>
+
+</Container>

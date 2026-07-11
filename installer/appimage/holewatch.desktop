@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=holewatch
+GenericName=Personal EVE Online Dashboard
+Comment=Pulls your EVE character data and wormhole killmails into a local dashboard
+Exec=holewatch-launcher %U
+Icon=holewatch
+Terminal=false
+Categories=Network;Utility;Game;
+Keywords=EVE;Online;Tracker;Wormhole;Killboard;
+StartupNotify=true
+StartupWMClass=holewatch
+MimeType=text/html;application/xhtml+xml;

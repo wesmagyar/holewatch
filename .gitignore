@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual envs
+venv/
+.venv/
+env/
+
+# Test + dev artifacts
+.coverage
+htmlcov/
+.tox/
+
+# Editor + OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+build/
+dist/
+wheels/
+*.whl
+*.tar.gz
+
+# Logs and runtime data
+data/
+logs/
+*.log
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+holewatch.egg-info/
+
+# Windows installer build artifacts
+installer/windows/build_venv/
+installer/windows/build_work/
+installer/windows/dist/
+installer/windows/output/
+
+# Local env / override files
+.env
+.env.local

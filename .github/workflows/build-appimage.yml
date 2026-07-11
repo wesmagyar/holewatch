@@ -1,0 +1,39 @@
+# Build the holewatch AppImage on tagged releases
+#
+# This workflow runs on Linux x86_64 to produce a real AppImage.
+# We can't build it on arm64 Mac without QEMU user-mode emulation
+# (which is genuinely fiddly); CI is the right place for this.
+
+name: build-appimage
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:  # allow manual runs
+
+jobs:
+  appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Build the AppImage
+        run: |
+          chmod +x installer/appimage/build.sh
+          ./installer/appimage/build.sh
+
+      - name: Verify the AppImage was produced
+        run: |
+          ls -lh installer/appimage/out/
+          test -f installer/appimage/out/holewatch-*-x86_64.AppImage
+
+      - name: Upload as a release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            installer/appimage/out/holewatch-*-x86_64.AppImage
+            installer/appimage/out/holewatch-*-x86_64.AppImage.zsync
+          fail_on_unmatched_files: false
