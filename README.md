@@ -1,5 +1,11 @@
 # holewatch
 
+> **⚠️ Alpha software.** This is a personal project under active
+> development. Expect bugs, breaking changes, and missing features.
+> The init wizard has not yet been tested with a real EVE SSO
+> client_id. The Windows installer and AppImage builds have not
+> yet been exercised in CI. Use at your own risk. Reports welcome.
+
 **EVE wormhole intel + personal dashboard.**
 
 A self-hosted EVE Online tracker. Pulls your character data (wallet, journal, market, skills) from the ESI API, plus wormhole killmails from zKillboard, and renders a single-page dashboard with charts, tables, and a WH intel blurb with friendly/hostile color coding.
