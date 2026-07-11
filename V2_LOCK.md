@@ -162,7 +162,7 @@ reasoning first.
 - [x] `holewatch watch` works (verified via Docker test)
 - [x] `holewatch dashboard` works (verified, renders valid HTML)
 - [x] `holewatch serve` works (verified via Docker test)
-- [x] `holewatch status` works (verified)
+- [x] `holewatch status` works (verified, shows version + build)
 - [x] Docker image builds (44MB compressed)
 - [x] Docker container runs end-to-end
 - [x] Docker scheduler loop works
@@ -171,6 +171,13 @@ reasoning first.
 - [x] Windows icon (3.9KB ICO) generated
 - [x] README covers all three install paths
 - [x] .gitignore / .dockerignore in place
+- [x] **Build identifier (git hash + dirty flag) injected at install
+      time** — `holewatch --version` shows `2.0.0-dev (g<hash> (clean|dirty))`.
+      The hash is captured by `tools/write_build_info.py` (via the
+      `setup.py` `cmdclass` hook) and stored in `holewatch/_build.py`
+      (gitignored, regenerated on every `pip install`).
+      Distinguishes "running the released v2.0.0" from "running my
+      test edits to the v2.0.0-dev source" at a glance.
 
 ## 6. What's NOT done (when you pick this up)
 
