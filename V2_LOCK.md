@@ -446,3 +446,35 @@ User went to sleep. They'll come back later. When they return:
 - Do NOT add new features that weren't discussed.
 - DO verify v1 is still serving (a one-liner `curl` is fine).
 
+
+## 6d. Unraid deploy (2026-07-11)
+
+User asked to deploy holewatch to their Unraid NAS at 192.168.2.239.
+
+**Status: NOT yet deployed.** Blocking issue: the gh CLI token on
+this Mac does not have `write:packages` scope, which is required
+to push the Docker image to `ghcr.io/wesmagyar/holewatch:dev`.
+The Unraid template at `unraid/holewatch.xml` references that
+image; without a real push, the template install will fail
+trying to pull a non-existent image.
+
+To unblock: run `gh auth refresh --hostname github.com --scopes
+"repo,read:packages,write:packages,delete:packages,read:org"`
+in a terminal on the Mac. It will print a one-time code + URL.
+Open the URL in a browser, paste the code, click Authorize.
+After that, the full deploy path is:
+
+  1. `echo $(gh auth token) | docker login ghcr.io -u wesmagyar --password-stdin`
+  2. `docker tag holewatch:dev ghcr.io/wesmagyar/holewatch:dev`
+  3. `docker push ghcr.io/wesmagyar/holewatch:dev`
+  4. Make the package public (webUI or `gh api -X PATCH ...`)
+  5. In Unraid webUI: add template URL, install, init wizard
+
+**Local artifacts in place:**
+- Docker image `holewatch:dev` (44MB compressed) — built and ready
+- Tarball at `/tmp/holewatch-dev.tar.gz` (41MB) — for scp path
+- `DEPLOY_UNRAID.md` in the repo — three deploy paths documented
+
+**Alternative paths (no ghcr.io needed):**
+- Path B: `scp` the tarball, `docker load` on Unraid
+- Path C: `scp -r ~/holewatch-v2` to Unraid, build there
